@@ -162,6 +162,23 @@ i32 bundle_android(String original_init_directory) {
 		if (result) {
 			return result;
 		}
+
+		gb_string_clear(cmd);
+		String classes_dex = concatenate_strings(temporary_allocator(), init_directory, str_lit("classes.dex"));
+
+		if (gb_file_exists((const char *)classes_dex.text)) {
+			cmd = gb_string_append_length(cmd, android_sdk_build_tools.text, android_sdk_build_tools.len);
+			cmd = gb_string_appendc(cmd, "aapt");
+			cmd = gb_string_appendc(cmd, " add");
+			cmd = gb_string_appendc(cmd, " -k");
+			cmd = gb_string_append_fmt(cmd, " \"%.*s.apk-build\"", LIT(output_apk));
+			cmd = gb_string_append_fmt(cmd, " \"%.*s\"", LIT(classes_dex));
+
+			result = system_exec_command_line_app("android-aapt-add", cmd);
+			if (result) {
+				return result;
+			}
+		}
 	}
 
 	TIME_SECTION("Android zipalign");
